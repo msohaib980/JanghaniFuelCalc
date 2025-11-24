@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jan Ghani Fuel Calculator</title>
+
+    <style>
+      body {
+        font-family: "Arial", sans-serif;
+        background: #f2f4f7;
+        margin: 0;
+        padding: 0;
+      }
+
+      .header {
+        background: #1a7f3c;
+        color: white;
+        padding: 18px;
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .container {
+        max-width: 500px;
+        margin: 25px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: bold;
+        display: block;
+        margin-top: 18px;
+        color: #1a1a1a;
+      }
+
+      input {
+        width: 100%;
+        padding: 15px;
+        margin-top: 8px;
+        font-size: 18px;
+        border: 2px solid #d4d4d4;
+        border-radius: 8px;
+        transition: 0.2s;
+      }
+
+      input:focus {
+        border-color: #1a7f3c;
+        outline: none;
+      }
+
+      button {
+        width: 100%;
+        background: #1a7f3c;
+        padding: 16px;
+        margin-top: 28px;
+        border: none;
+        border-radius: 8px;
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        background: #145c2d;
+      }
+
+      .result-box {
+        margin-top: 25px;
+        background: #e9f6ee;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 6px solid #1a7f3c;
+        font-size: 20px;
+        font-weight: bold;
+        color: #1a7f3c;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">Jan Ghani Fuel Calculator</div>
+
+    <div class="container">
+      <label>Diesel DIP (mm)</label>
+      <input type="number" id="dieselDip" placeholder="Enter Diesel DIP" />
+
+      <label>Petrol DIP (mm)</label>
+      <input type="number" id="petrolDip" placeholder="Enter Petrol DIP" />
+
+      <button onclick="calculate()">Calculate</button>
+
+      <div id="resultDiesel" class="result-box" style="display: none"></div>
+      <div id="resultPetrol" class="result-box" style="display: none"></div>
+    </div>
+
+    <script>
+      const dieselTable = {
+        900: 4862,
+        910: 4932,
+        920: 5002,
+        930: 5072,
+        940: 5141,
+        950: 5211,
+        960: 5281,
+        970: 5351,
+        980: 5420,
+        990: 5490,
+        1000: 5560,
+        1010: 5629,
+        1020: 5699,
+        1030: 5768,
+        1040: 5838,
+        1050: 5907,
+        1060: 5976,
+        1070: 6045,
+        1080: 6114,
+        1090: 6183,
+        1100: 6252,
+        1110: 6321,
+        1120: 6390,
+        1130: 6458,
+        1140: 6526,
+        1150: 6595,
+        1160: 6663,
+        1170: 6730,
+        1180: 6798,
+        1190: 6866,
+        1200: 6933,
+        1210: 7000,
+        1220: 7067,
+        1230: 7133,
+        1240: 7200,
+        1250: 7266,
+        1260: 7332,
+        1270: 7397,
+        1280: 7463,
+        1290: 7528,
+        1300: 7592,
+        1310: 7657,
+        1320: 7721,
+        1330: 7785,
+        1340: 7848,
+        1350: 7912,
+        1360: 7975,
+        1370: 8037,
+        1380: 8099,
+        1390: 8161,
+        1400: 8222,
+        1410: 8283,
+        1420: 8344,
+        1430: 8404,
+        1440: 8463,
+        1450: 8522,
+        1460: 8581,
+        1470: 8639,
+        1480: 8697,
+        1490: 8754,
+        1500: 8811,
+        1510: 8867,
+        1520: 8923,
+        1530: 8978,
+        1540: 9032,
+        1550: 9086,
+        1560: 9140,
+        1570: 9192,
+        1580: 9244,
+        1590: 9295,
+        1600: 9346,
+        1610: 9396,
+        1620: 9445,
+        1630: 9494,
+        1640: 9541,
+        1650: 9588,
+        1660: 9634,
+        1670: 9679,
+        1680: 9724,
+        1690: 9767,
+        1700: 9810,
+        1710: 9851,
+        1720: 9891,
+        1730: 9931,
+        1740: 9969,
+        1750: 10006,
+        1760: 10042,
+        1770: 10077,
+        1780: 10110,
+        1790: 10142,
+        1800: 10172,
+      };
+
+      function interpolate(table, dip) {
+        const keys = Object.keys(table)
+          .map(Number)
+          .sort((a, b) => a - b);
+
+        if (dip <= keys[0]) return table[keys[0]];
+        if (dip >= keys[keys.length - 1]) return table[keys[keys.length - 1]];
+
+        for (let i = 0; i < keys.length - 1; i++) {
+          let low = keys[i],
+            high = keys[i + 1];
+
+          if (dip >= low && dip <= high) {
+            let litLow = table[low];
+            let litHigh = table[high];
+
+            return litLow + ((dip - low) * (litHigh - litLow)) / (high - low);
+          }
+        }
+        return null;
+      }
+
+      function calculate() {
+        const dieselDip = parseFloat(
+          document.getElementById("dieselDip").value
+        );
+        const petrolDip = parseFloat(
+          document.getElementById("petrolDip").value
+        );
+
+        const dieselLiters = dieselDip
+          ? interpolate(dieselTable, dieselDip)
+          : null;
+        const petrolLiters = petrolDip
+          ? interpolate(dieselTable, petrolDip)
+          : null;
+
+        if (dieselLiters !== null) {
+          document.getElementById("resultDiesel").style.display = "block";
+          document.getElementById(
+            "resultDiesel"
+          ).innerHTML = `Diesel: ${dieselLiters.toFixed(0)} Liters`;
+        }
+
+        if (petrolLiters !== null) {
+          document.getElementById("resultPetrol").style.display = "block";
+          document.getElementById(
+            "resultPetrol"
+          ).innerHTML = `Petrol: ${petrolLiters.toFixed(0)} Liters`;
+        }
+      }
+    </script>
+  </body>
+</html>
